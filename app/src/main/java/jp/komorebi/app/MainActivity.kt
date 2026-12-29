@@ -3,6 +3,14 @@ package jp.komorebi.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -23,6 +31,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -202,19 +211,7 @@ private fun DiscoverScreen(
                 Spacer(Modifier.height(23.dp))
                 Text("THE JOURNEY BEGINS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
-                Box(Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(4.dp)).clickable { onOpen(places[0]) }) {
-                    AsyncImage(places[0].image, "Japan travel landscape", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xDD101820)))))
-                    Column(Modifier.align(Alignment.BottomStart).padding(21.dp)) {
-                        Text("KYOTO · KANSAI", color = Color.White.copy(.8f), fontSize = 9.sp, letterSpacing = 2.sp)
-                        Text("A thousand gates.\nA thousand stories.", color = Color.White, fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Light)
-                        Spacer(Modifier.height(10.dp))
-                        Text("EXPLORE FUSHIMI INARI  ↗", color = Color.White, fontSize = 10.sp, letterSpacing = 1.sp)
-                    }
-                    IconButton(onClick = { onSave(places[0].id) }, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).background(Color.Black.copy(.25f), CircleShape)) {
-                        Icon(if (places[0].id in saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, tint = Color.White)
-                    }
-                }
+                CinematicHero(places[0], places[0].id in saved, { onOpen(places[0]) }, { onSave(places[0].id) })
             }
         }
         item {
@@ -233,6 +230,89 @@ private fun DiscoverScreen(
         item {
             Text("KOMOREBI  ·  DISCOVER JAPAN BEYOND THE ORDINARY", color = Muted, fontSize = 8.sp,
                 letterSpacing = 1.sp, modifier = Modifier.padding(22.dp))
+        }
+    }
+}
+
+
+@Composable
+private fun CinematicHero(place: Place, saved: Boolean, onOpen: () -> Unit, onSave: () -> Unit) {
+    val drift = rememberInfiniteTransition(label = "hero-camera-drift")
+    val scale by drift.animateFloat(
+        initialValue = 1.02f,
+        targetValue = 1.075f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 15000, easing = LinearEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "hero-image-scale"
+    )
+    var reveal by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { reveal = true }
+
+    Box(
+        Modifier.fillMaxWidth().height(390.dp).clip(RoundedCornerShape(4.dp))
+            .clickable(onClick = onOpen)
+    ) {
+        AsyncImage(
+            model = place.image,
+            contentDescription = "Scenic view introducing ${place.name}",
+            modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale },
+            contentScale = ContentScale.Crop
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0f to Color(0x12000000),
+                    0.38f to Color(0x08000000),
+                    1f to Color(0xE6101820)
+                )
+            )
+        )
+        Column(Modifier.align(Alignment.TopStart).padding(18.dp)) {
+            Text(
+                "A PLACE TO BEGIN",
+                color = Color.White.copy(alpha = .9f),
+                fontSize = 9.sp,
+                letterSpacing = 2.2.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        AnimatedVisibility(
+            visible = reveal,
+            modifier = Modifier.align(Alignment.BottomStart),
+            enter = fadeIn(tween(MotionTokens.revealMs, delayMillis = 220)) +
+                slideInVertically(tween(MotionTokens.revealMs, delayMillis = 220)) { it / 5 }
+        ) {
+            Column(Modifier.fillMaxWidth().padding(start = 21.dp, end = 21.dp, bottom = 22.dp)) {
+                Text(place.region.uppercase(), color = Color.White.copy(.78f), fontSize = 9.sp, letterSpacing = 2.sp)
+                Spacer(Modifier.height(7.dp))
+                Text(
+                    "A thousand gates.\nA thousand stories.",
+                    color = Color.White,
+                    fontSize = 30.sp,
+                    lineHeight = 34.sp,
+                    fontWeight = FontWeight.Light,
+                    letterSpacing = (-.7).sp
+                )
+                Spacer(Modifier.height(13.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("EXPLORE ${place.name.uppercase()}", color = Color.White, fontSize = 9.sp, letterSpacing = 1.3.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("↗", color = Color.White, fontSize = 14.sp)
+                }
+            }
+        }
+        IconButton(
+            onClick = onSave,
+            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
+                .background(Color.Black.copy(.28f), CircleShape)
+        ) {
+            Icon(
+                if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                contentDescription = if (saved) "Remove saved place" else "Save place",
+                tint = Color.White
+            )
         }
     }
 }
