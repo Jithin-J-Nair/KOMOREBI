@@ -49,6 +49,8 @@ private val Matcha = Color(0xFF66785F)
 private val Muted = Color(0xFF858780)
 private val Paper = Color(0xFFFFFDF8)
 
+private object MotionTokens { const val revealMs = 720 }
+
 private data class Place(
     val id: String, val name: String, val japanese: String, val region: String,
     val category: String, val description: String, val image: String, val coordinates: String
