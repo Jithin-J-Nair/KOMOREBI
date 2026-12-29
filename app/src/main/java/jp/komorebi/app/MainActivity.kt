@@ -46,11 +46,13 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 
 private val Ink = Color(0xFF101820)
-private val Ivory = Color(0xFFF5F1E8)
-private val Vermilion = Color(0xFFD94F30)
+private val Ivory = Color(0xFFF2F0EE)
+private val Vermilion = Color(0xFFF05A32)
 private val Matcha = Color(0xFF66785F)
 private val Muted = Color(0xFF858780)
-private val Paper = Color(0xFFFFFDF8)
+private val Paper = Color(0xFFFFFFFF)
+private val Peach = Color(0xFFFFE6DA)
+private val SoftGrey = Color(0xFFEDEDEC)
 
 private object MotionTokens { const val revealMs = 720 }
 
@@ -223,69 +225,130 @@ private fun DiscoverScreen(
 ) {
     val searching = query.isNotBlank()
     val results = DestinationSearch.filter(places, query)
-
-    LazyColumn(contentPadding = PaddingValues(bottom = 22.dp)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
-            Column(Modifier.padding(horizontal = 22.dp)) {
-                Spacer(Modifier.height(22.dp))
+            Column(Modifier.padding(horizontal = 18.dp)) {
+                Spacer(Modifier.height(18.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("K O M O R E B I", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.4.sp)
-                        Text("JAPAN, MORE THAN A DESTINATION", color = Muted, fontSize = 8.sp, letterSpacing = 1.3.sp)
+                        Text("K O M O R E B I", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.2.sp)
+                        Text("DISCOVER JAPAN BEYOND THE ORDINARY", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
                     }
-                    Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFFE9E3D8)), contentAlignment = Alignment.Center) {
-                        Text("木", color = Matcha, fontSize = 20.sp)
+                    Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+                        Text("木", color = Vermilion, fontSize = 21.sp)
                     }
                 }
-                Spacer(Modifier.height(27.dp))
-                Text("Find your own\nway through Japan.", color = Ink, fontSize = 34.sp,
-                    lineHeight = 39.sp, fontWeight = FontWeight.Light, letterSpacing = (-1).sp)
-                Spacer(Modifier.height(8.dp))
-                Text("A living atlas of places, stories and moments.", color = Muted, fontSize = 13.sp)
-                Spacer(Modifier.height(19.dp))
-                SearchField(query, onQuery)
+                Spacer(Modifier.height(17.dp))
                 if (!searching) {
-                    Spacer(Modifier.height(23.dp))
-                    Text("THE JOURNEY BEGINS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(10.dp))
-                    CinematicHero(places[0], places[0].id in saved, { onOpen(places[0]) }, { onSave(places[0].id) })
-                }
-            }
-        }
-        if (searching) {
-            item {
-                SectionTitle("SEARCH RESULTS", "${results.size} places found")
-            }
-            if (results.isEmpty()) {
-                item {
-                    Column(Modifier.fillMaxWidth().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("No places found.", color = Ink, fontSize = 17.sp)
-                        Text("Try a destination, Japanese name or region.", color = Muted, fontSize = 12.sp)
-                    }
-                }
-            } else {
-                items(results, key = { it.id }) { place ->
-                    PlaceRow(place, place.id in saved, onOpen, onSave)
-                }
-            }
-        } else {
-            item {
-                SectionTitle("DISCOVER BY FEELING", "A different kind of itinerary")
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 22.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    listOf("Quiet coastlines", "Ancient Japan", "Mountain air", "Hidden streets", "Island time").forEachIndexed { index, mood ->
-                        Box(Modifier.clip(RoundedCornerShape(3.dp)).background(if (index % 2 == 0) Ink else Matcha)
-                            .clickable { onOpen(places[(index + 1) % places.size]) }.padding(horizontal = 15.dp, vertical = 13.dp)) {
-                            Text(mood, color = Color.White, fontSize = 12.sp)
+                    WelcomeHero(
+                        onExplore = { onOpen(places[0]) },
+                        onSearch = { onQuery("Kyoto") }
+                    )
+                    Spacer(Modifier.height(15.dp))
+                    SummaryCard(savedCount = saved.size, destinationCount = places.size)
+                    Spacer(Modifier.height(24.dp))
+                    Text("Explore by mood", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(11.dp))
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Quiet coast", "Ancient Japan", "Mountain air", "Hidden streets", "Island time").forEachIndexed { index, mood ->
+                            val chipColors = listOf(Peach, Color(0xFFF4E3E6), SoftGrey, Color(0xFFE5EBDD), Color(0xFFFFEBD7))
+                            Box(Modifier.clip(CircleShape).background(chipColors[index])
+                                .clickable { onOpen(places[(index + 1) % places.size]) }
+                                .padding(horizontal = 15.dp, vertical = 10.dp)) {
+                                Text(mood, color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            }
                         }
                     }
                 }
+                Spacer(Modifier.height(20.dp))
+                SearchField(query, onQuery)
             }
-            item { SectionTitle("SELECTED FOR YOU", "Places worth taking the long way for") }
-            items(places.drop(1), key = { it.id }) { place -> PlaceRow(place, place.id in saved, onOpen, onSave) }
+        }
+        if (searching) {
+            item { SectionTitle("SEARCH RESULTS", "${results.size} matching destinations") }
+            if (results.isEmpty()) item { EmptySearchState() }
+            else items(results, key = { it.id }) { place -> PlaceRow(place, place.id in saved, onOpen, onSave) }
+        } else {
+            item { SectionTitle("HIDDEN JAPAN", "Take the road less travelled") }
+            items(places.drop(1), key = { it.id }) { place -> EditorialPlaceCard(place, place.id in saved, onOpen, onSave) }
         }
         item {
-            Text("KOMOREBI  ·  DISCOVER JAPAN BEYOND THE ORDINARY", color = Muted, fontSize = 8.sp,
+            Text("KOMOREBI  ·  A LIVING ATLAS OF JAPAN", color = Muted, fontSize = 8.sp,
                 letterSpacing = 1.sp, modifier = Modifier.padding(22.dp))
+        }
+    }
+}
+
+@Composable
+private fun WelcomeHero(onExplore: () -> Unit, onSearch: () -> Unit) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFFFFB38B), Color(0xFFFF5A32), Color(0xFFCC3829))))
+        .clickable(onClick = onExplore).padding(horizontal = 22.dp, vertical = 22.dp)) {
+        Column {
+            Text("YOUR JAPAN STORY STARTS HERE", color = Color.White.copy(.88f), fontSize = 9.sp, letterSpacing = 1.5.sp)
+            Spacer(Modifier.height(12.dp))
+            Text("Find your own
+way through Japan.", color = Color.White, fontSize = 31.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.clip(CircleShape).background(Color.White.copy(.22f)).padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("Explore places, stories & hidden gems", color = Color.White, fontSize = 10.sp)
+                Spacer(Modifier.width(7.dp))
+                Text("↗", color = Color.White, fontSize = 14.sp)
+            }
+            Spacer(Modifier.height(20.dp))
+            Button(onClick = onSearch, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Ink),
+                shape = CircleShape, contentPadding = PaddingValues(horizontal = 18.dp, vertical = 11.dp)) {
+                Text("Start exploring  →", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Box(Modifier.align(Alignment.TopEnd).size(96.dp).clip(CircleShape).background(Color.White.copy(.10f)))
+        Text("日本", Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 7.dp),
+            color = Color.White.copy(.17f), fontSize = 60.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun SummaryCard(savedCount: Int, destinationCount: Int) {
+    Row(Modifier.fillMaxWidth().offset(y = (-2).dp).clip(RoundedCornerShape(26.dp))
+        .background(Color.White).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(42.dp).clip(CircleShape).background(Peach), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Explore, null, tint = Vermilion)
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text("Your journey, your pace", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text("$savedCount saved · $destinationCount curated places in this build", color = Muted, fontSize = 10.sp)
+        }
+        Icon(Icons.Outlined.ChevronRight, null, tint = Muted)
+    }
+}
+
+@Composable
+private fun EmptySearchState() {
+    Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("No matching destinations yet", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text("Try a place name, Japanese name or region.", color = Muted, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun EditorialPlaceCard(place: Place, saved: Boolean, onOpen: (Place) -> Unit, onSave: (String) -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 7.dp)
+        .height(218.dp).clip(RoundedCornerShape(28.dp)).clickable { onOpen(place) }) {
+        AsyncImage(place.image, place.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC111111)))))
+        Box(Modifier.align(Alignment.TopStart).padding(13.dp).clip(CircleShape).background(Color.White.copy(.92f))
+            .padding(horizontal = 12.dp, vertical = 7.dp)) {
+            Text(place.category, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+        }
+        IconButton(onClick = { onSave(place.id) }, modifier = Modifier.align(Alignment.TopEnd).padding(7.dp)
+            .background(Color.White.copy(.92f), CircleShape)) {
+            Icon(if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, tint = if (saved) Vermilion else Ink)
+        }
+        Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
+            Text(place.region, color = Color.White.copy(.82f), fontSize = 10.sp)
+            Text(place.name, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+            Text(place.japanese, color = Color.White.copy(.9f), fontSize = 12.sp)
         }
     }
 }
@@ -309,7 +372,7 @@ private fun CinematicHero(place: Place, saved: Boolean, onOpen: () -> Unit, onSa
     LaunchedEffect(Unit) { reveal = true }
 
     Box(
-        Modifier.fillMaxWidth().height(390.dp).clip(RoundedCornerShape(4.dp))
+        Modifier.fillMaxWidth().height(390.dp).clip(RoundedCornerShape(30.dp))
             .clickable(onClick = onOpen)
     ) {
         AsyncImage(
@@ -377,7 +440,7 @@ private fun CinematicHero(place: Place, saved: Boolean, onOpen: () -> Unit, onSa
 
 @Composable
 private fun SearchField(value: String, onValue: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(Color.White).padding(14.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Filled.Search, null, tint = Muted, modifier = Modifier.size(19.dp))
         Spacer(Modifier.width(10.dp))
@@ -401,13 +464,13 @@ private fun SectionTitle(kicker: String, title: String) {
 
 @Composable
 private fun PlaceRow(place: Place, saved: Boolean, onOpen: (Place) -> Unit, onSave: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onOpen(place) }.padding(horizontal = 22.dp, vertical = 9.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).clickable { onOpen(place) }.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        AsyncImage(place.image, place.name, Modifier.width(108.dp).height(102.dp).clip(RoundedCornerShape(3.dp)), contentScale = ContentScale.Crop)
+        AsyncImage(place.image, place.name, Modifier.width(104.dp).height(100.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
         Column(Modifier.weight(1f).padding(start = 13.dp, end = 3.dp)) {
             Text(place.region.uppercase(), color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
             Spacer(Modifier.height(4.dp))
-            Text(place.name, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(place.name, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, )
             Text(place.japanese, color = Matcha, fontSize = 12.sp)
             Spacer(Modifier.height(4.dp))
             Text(place.category.uppercase(), color = Vermilion, fontSize = 8.sp, letterSpacing = 1.sp)
@@ -558,6 +621,6 @@ private fun ProfileScreen() {
             HorizontalDivider(color = Color(0xFFE7E1D6))
         }
         Spacer(Modifier.height(22.dp))
-        Text("VERSION 0.1.0 · ANDROID FOUNDATION", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+        Text("VERSION 0.2.0 · ANDROID FOUNDATION", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
     }
 }
