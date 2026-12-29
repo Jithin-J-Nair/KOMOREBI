@@ -36,6 +36,10 @@ APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 
 This is the first Android foundation, not a production release. The initial destination list is a small editorial seed and images are fetched from Unsplash. Saved places and trip names are stored locally on the device.
 
-Not implemented yet: live maps and routing, verified opening hours / transport data, production destination API, PostgreSQL/PostGIS, accounts and cloud sync, full itinerary editing, AI concierge, admin CMS, analytics, release signing and production security review. These are tracked in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+Not implemented yet: nationwide verified destination coverage, in-app routing and route planning, verified opening hours / transport data, production destination API, PostgreSQL/PostGIS, accounts and cloud sync, full itinerary editing, AI concierge, admin CMS, analytics, release signing and production security review. These are tracked in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 External imagery is illustrative and must be replaced with licensed, destination-verified photography and proper attribution before public release.
+
+
+## Map data and attribution
+The Explore map uses MapLibre Native Android and the OpenFreeMap Liberty vector style. Map data is OpenStreetMap-derived. Keep the renderer's attribution visible; OpenFreeMap's published attribution is "OpenFreeMap © OpenMapTiles Data from OpenStreetMap". See [OpenFreeMap's mobile quick start](https://openfreemap.org/quick_start/) and [MapLibre Native Android](https://github.com/maplibre/maplibre-native). The current six marker locations are curated app seed records, not a comprehensive Japan gazetteer.
