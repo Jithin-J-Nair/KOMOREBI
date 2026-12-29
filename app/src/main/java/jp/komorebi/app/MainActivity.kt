@@ -40,6 +40,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import jp.komorebi.app.data.OsmPlace
 import jp.komorebi.app.data.OpenStreetMapRepository
+import jp.komorebi.app.data.CurrentWeather
+import jp.komorebi.app.data.OpenMeteoRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -737,6 +739,16 @@ private fun OsmPlaceRow(place: OsmPlace, onDirections: () -> Unit) {
 
 @Composable
 private fun PlaceDetail(place: Place, saved: Boolean, onBack: () -> Unit, onSave: () -> Unit, onAddTrip: () -> Unit) {
+    var weather by remember(place.id) { mutableStateOf<CurrentWeather?>(null) }
+    var weatherError by remember(place.id) { mutableStateOf<String?>(null) }
+    var weatherLoading by remember(place.id) { mutableStateOf(true) }
+    LaunchedEffect(place.id) {
+        weatherLoading = true
+        weatherError = null
+        try { weather = OpenMeteoRepository.current(place.latitude, place.longitude) }
+        catch (error: Exception) { weatherError = error.message ?: "Weather is currently unavailable." }
+        finally { weatherLoading = false }
+    }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().height(365.dp)) {
             AsyncImage(place.image, place.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -757,6 +769,27 @@ private fun PlaceDetail(place: Place, saved: Boolean, onBack: () -> Unit, onSave
             Text(place.category.uppercase(), color = Vermilion, fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
             Text(place.description, color = Ink, fontSize = 16.sp, lineHeight = 25.sp)
+            Spacer(Modifier.height(18.dp))
+            Text("CURRENT WEATHER", color = Muted, fontSize = 9.sp, letterSpacing = 1.4.sp)
+            Spacer(Modifier.height(8.dp))
+            when {
+                weatherLoading -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = Vermilion)
+                    Text("Loading live weather…", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(start = 9.dp))
+                }
+                weatherError != null -> Text("Weather unavailable: $weatherError", color = Muted, fontSize = 11.sp)
+                weather != null -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("${weather!!.temperatureCelsius}°C", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                    Column(Modifier.padding(start = 14.dp)) {
+                        Text(weatherDescription(weather!!.weatherCode), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text(listOfNotNull(weather!!.relativeHumidityPercent?.let { "Humidity $it%" },
+                            weather!!.windSpeedKmh?.let { "Wind $it km/h" }).joinToString(" · "),
+                            color = Muted, fontSize = 10.sp)
+                        weather!!.observedAt?.let { Text("Observed $it · Open-Meteo", color = Muted, fontSize = 9.sp) }
+                    }
+                }
+            }
             Spacer(Modifier.height(20.dp))
             Text("LOCATION", color = Muted, fontSize = 9.sp, letterSpacing = 1.4.sp)
             Text(place.coordinates, color = Ink, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
@@ -840,4 +873,23 @@ private fun ProfileScreen() {
         Spacer(Modifier.height(22.dp))
         Text("VERSION 0.2.0 · ANDROID FOUNDATION", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
     }
+}
+
+
+private fun weatherDescription(code: Int): String = when (code) {
+    0 -> "Clear sky"
+    1 -> "Mainly clear"
+    2 -> "Partly cloudy"
+    3 -> "Overcast"
+    45, 48 -> "Fog"
+    51, 53, 55 -> "Drizzle"
+    56, 57 -> "Freezing drizzle"
+    61, 63, 65 -> "Rain"
+    66, 67 -> "Freezing rain"
+    71, 73, 75, 77 -> "Snow"
+    80, 81, 82 -> "Rain showers"
+    85, 86 -> "Snow showers"
+    95 -> "Thunderstorm"
+    96, 99 -> "Thunderstorm with hail"
+    else -> "Weather code $code"
 }
