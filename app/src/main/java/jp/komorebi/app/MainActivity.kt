@@ -1,6 +1,7 @@
 package jp.komorebi.app
 
 import android.os.Bundle
+import android.animation.ValueAnimator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
@@ -98,6 +99,7 @@ private fun KomorebiApp() {
     var tripPlaces by remember { mutableStateOf(prefs.getStringSet("trip-places", emptySet())?.toSet() ?: emptySet()) }
     var tab by remember { mutableStateOf(Tab.Discover) }
     var selected by remember { mutableStateOf<Place?>(null) }
+    var selectedTrip by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var dialog by remember { mutableStateOf(false) }
     var tripName by remember { mutableStateOf("") }
@@ -112,6 +114,7 @@ private fun KomorebiApp() {
             val next = trips + tripName.trim()
             trips = next
             prefs.edit().putStringSet("trips", next).apply()
+            selectedTrip = tripName.trim()
             selected?.let { place ->
                 val links = tripPlaces + "${tripName.trim()}|${place.id}"
                 tripPlaces = links
@@ -127,7 +130,25 @@ private fun KomorebiApp() {
         surface = Paper, onSurface = Ink, secondary = Matcha
     )) {
         Surface(Modifier.fillMaxSize(), color = Ivory) {
-            if (selected != null) {
+            if (selectedTrip != null) {
+                val tripName = selectedTrip!!
+                TripDetailScreen(
+                    tripName = tripName,
+                    destinations = places.filter { "${tripName}|${it.id}" in tripPlaces },
+                    allPlaces = places,
+                    onBack = { selectedTrip = null },
+                    onAddPlace = { place ->
+                        val next = tripPlaces + "${tripName}|${place.id}"
+                        tripPlaces = next
+                        prefs.edit().putStringSet("trip-places", next).apply()
+                    },
+                    onRemovePlace = { place ->
+                        val next = tripPlaces - "${tripName}|${place.id}"
+                        tripPlaces = next
+                        prefs.edit().putStringSet("trip-places", next).apply()
+                    }
+                )
+            } else if (selected != null) {
                 PlaceDetail(
                     place = selected!!, saved = selected!!.id in saved,
                     onBack = { selected = null }, onSave = { toggleSaved(selected!!.id) },
@@ -139,7 +160,7 @@ private fun KomorebiApp() {
                         when (tab) {
                             Tab.Discover -> DiscoverScreen(saved, query, { query = it }, { selected = it }, ::toggleSaved)
                             Tab.Explore -> ExploreScreen(query, { query = it }, { selected = it })
-                            Tab.Trips -> TripsScreen(trips, tripPlaces, { dialog = true })
+                            Tab.Trips -> TripsScreen(trips, tripPlaces, { dialog = true }, { selectedTrip = it })
                             Tab.Saved -> SavedScreen(saved, { selected = it }, ::toggleSaved)
                             Tab.Profile -> ProfileScreen()
                         }
@@ -240,16 +261,19 @@ private fun DiscoverScreen(
 
 @Composable
 private fun CinematicHero(place: Place, saved: Boolean, onOpen: () -> Unit, onSave: () -> Unit) {
-    val drift = rememberInfiniteTransition(label = "hero-camera-drift")
-    val scale by drift.animateFloat(
-        initialValue = 1.02f,
-        targetValue = 1.075f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 15000, easing = LinearEasing),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-        ),
-        label = "hero-image-scale"
-    )
+    val scale = if (ValueAnimator.areAnimatorsEnabled()) {
+        val drift = rememberInfiniteTransition(label = "hero-camera-drift")
+        val animatedScale by drift.animateFloat(
+            initialValue = 1.02f,
+            targetValue = 1.075f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 15000, easing = LinearEasing),
+                repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+            ),
+            label = "hero-image-scale"
+        )
+        animatedScale
+    } else 1f
     var reveal by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { reveal = true }
 
@@ -367,13 +391,7 @@ private fun PlaceRow(place: Place, saved: Boolean, onOpen: (Place) -> Unit, onSa
 private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Place) -> Unit) {
     var category by remember { mutableStateOf("All") }
     val categories = listOf("All", "Nature", "Shrine", "Village", "Island", "Coast")
-    val results = places.filter { place ->
-        val matchesQuery = query.isBlank() || listOf(
-            place.name, place.japanese, place.region, place.category, place.description
-        ).any { it.contains(query, ignoreCase = true) }
-        val matchesCategory = category == "All" || place.category.equals(category, ignoreCase = true)
-        matchesQuery && matchesCategory
-    }
+    val results = DestinationSearch.filter(places, query, category)
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 10.dp)) {
             Text("THE JAPAN ATLAS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
@@ -468,7 +486,7 @@ private fun SavedScreen(saved: Set<String>, onOpen: (Place) -> Unit, onSave: (St
 }
 
 @Composable
-private fun TripsScreen(trips: Set<String>, tripPlaces: Set<String>, onCreate: () -> Unit) {
+private fun TripsScreen(trips: Set<String>, tripPlaces: Set<String>, onCreate: () -> Unit, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxSize().padding(22.dp)) {
         Text("YOUR JOURNEYS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.Bold)
         Text("The art of getting there.", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Light)
@@ -479,7 +497,7 @@ private fun TripsScreen(trips: Set<String>, tripPlaces: Set<String>, onCreate: (
         Spacer(Modifier.height(20.dp))
         if (trips.isEmpty()) Text("Your next adventure is waiting.", color = Muted, fontSize = 13.sp)
         else trips.sorted().forEach { name ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable { onOpen(name) }.padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(46.dp).background(Color(0xFFE5E9DF), RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Explore, null, tint = Matcha)
                 }
