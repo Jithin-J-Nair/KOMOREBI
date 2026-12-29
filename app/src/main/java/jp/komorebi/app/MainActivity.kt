@@ -484,37 +484,65 @@ private fun PlaceRow(place: Place, saved: Boolean, onOpen: (Place) -> Unit, onSa
 @Composable
 private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Place) -> Unit) {
     var category by remember { mutableStateOf("All") }
+    var viewMode by remember { mutableStateOf("Map") }
     val categories = listOf("All", "Nature", "Shrine", "Village", "Island", "Coast")
     val results = DestinationSearch.filter(places, query, category)
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 10.dp)) {
-            Text("THE JAPAN ATLAS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
-            Text("Explore by geography.", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Light)
-            Spacer(Modifier.height(12.dp))
+        Column(Modifier.padding(horizontal = 18.dp).padding(top = 16.dp, bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("THE JAPAN ATLAS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                    Text("Explore nearby & beyond.", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Row(Modifier.clip(CircleShape).background(Color.White).padding(4.dp)) {
+                    listOf("Map", "List").forEach { mode ->
+                        Box(Modifier.clip(CircleShape)
+                            .background(if (viewMode == mode) Ink else Color.Transparent)
+                            .clickable { viewMode = mode }
+                            .padding(horizontal = 14.dp, vertical = 9.dp)) {
+                            Text(mode, color = if (viewMode == mode) Color.White else Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(11.dp))
             SearchField(query, onQuery)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(7.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 categories.forEach { item ->
                     FilterChip(
                         selected = category == item,
                         onClick = { category = item },
                         label = { Text(item, fontSize = 11.sp) },
+                        shape = CircleShape,
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Ink,
-                            selectedLabelColor = Color.White,
-                            containerColor = Paper,
-                            labelColor = Muted
+                            selectedContainerColor = Peach, selectedLabelColor = Ink,
+                            containerColor = Color.White, labelColor = Muted
                         )
                     )
                 }
             }
         }
-        JapanAtlasMap(
-            visiblePlaces = results,
-            onPlaceSelected = {},
-            onOpenPlace = onOpen,
-            modifier = Modifier.weight(1f).fillMaxWidth()
-        )
+        if (viewMode == "Map") {
+            JapanAtlasMap(
+                visiblePlaces = results,
+                onPlaceSelected = {},
+                onOpenPlace = onOpen,
+                modifier = Modifier.weight(1f).fillMaxWidth()
+            )
+        } else if (results.isEmpty()) {
+            EmptySearchState()
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 5.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                items(results, key = { it.id }) { place ->
+                    PlaceRow(place, false, onOpen) { }
+                }
+            }
+        }
     }
 }
 
