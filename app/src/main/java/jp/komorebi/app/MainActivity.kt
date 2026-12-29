@@ -110,13 +110,14 @@ private fun KomorebiApp() {
         prefs.edit().putStringSet("saved", next).apply()
     }
     fun createTrip() {
-        if (tripName.isNotBlank()) {
-            val next = trips + tripName.trim()
+        val normalizedName = tripName.trim().replace("|", "—").take(48)
+        if (normalizedName.isNotEmpty()) {
+            val next = trips + normalizedName
             trips = next
             prefs.edit().putStringSet("trips", next).apply()
-            selectedTrip = tripName.trim()
+            selectedTrip = normalizedName
             selected?.let { place ->
-                val links = tripPlaces + "${tripName.trim()}|${place.id}"
+                val links = tripPlaces + "${normalizedName}|${place.id}"
                 tripPlaces = links
                 prefs.edit().putStringSet("trip-places", links).apply()
             }
@@ -212,6 +213,9 @@ private fun DiscoverScreen(
     saved: Set<String>, query: String, onQuery: (String) -> Unit,
     onOpen: (Place) -> Unit, onSave: (String) -> Unit
 ) {
+    val searching = query.isNotBlank()
+    val results = DestinationSearch.filter(places, query)
+
     LazyColumn(contentPadding = PaddingValues(bottom = 22.dp)) {
         item {
             Column(Modifier.padding(horizontal = 22.dp)) {
@@ -232,32 +236,51 @@ private fun DiscoverScreen(
                 Text("A living atlas of places, stories and moments.", color = Muted, fontSize = 13.sp)
                 Spacer(Modifier.height(19.dp))
                 SearchField(query, onQuery)
-                Spacer(Modifier.height(23.dp))
-                Text("THE JOURNEY BEGINS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(10.dp))
-                CinematicHero(places[0], places[0].id in saved, { onOpen(places[0]) }, { onSave(places[0].id) })
-            }
-        }
-        item {
-            SectionTitle("DISCOVER BY FEELING", "A different kind of itinerary")
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 22.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                listOf("Quiet coastlines", "Ancient Japan", "Mountain air", "Hidden streets", "Island time").forEachIndexed { index, mood ->
-                    Box(Modifier.clip(RoundedCornerShape(3.dp)).background(if (index % 2 == 0) Ink else Matcha)
-                        .clickable { onOpen(places[(index + 1) % places.size]) }.padding(horizontal = 15.dp, vertical = 13.dp)) {
-                        Text(mood, color = Color.White, fontSize = 12.sp)
-                    }
+                if (!searching) {
+                    Spacer(Modifier.height(23.dp))
+                    Text("THE JOURNEY BEGINS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(10.dp))
+                    CinematicHero(places[0], places[0].id in saved, { onOpen(places[0]) }, { onSave(places[0].id) })
                 }
             }
         }
-        item { SectionTitle("SELECTED FOR YOU", "Places worth taking the long way for") }
-        items(places.drop(1)) { place -> PlaceRow(place, place.id in saved, onOpen, onSave) }
+        if (searching) {
+            item {
+                SectionTitle("SEARCH RESULTS", "${results.size} places found")
+            }
+            if (results.isEmpty()) {
+                item {
+                    Column(Modifier.fillMaxWidth().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("No places found.", color = Ink, fontSize = 17.sp)
+                        Text("Try a destination, Japanese name or region.", color = Muted, fontSize = 12.sp)
+                    }
+                }
+            } else {
+                items(results, key = { it.id }) { place ->
+                    PlaceRow(place, place.id in saved, onOpen, onSave)
+                }
+            }
+        } else {
+            item {
+                SectionTitle("DISCOVER BY FEELING", "A different kind of itinerary")
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 22.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    listOf("Quiet coastlines", "Ancient Japan", "Mountain air", "Hidden streets", "Island time").forEachIndexed { index, mood ->
+                        Box(Modifier.clip(RoundedCornerShape(3.dp)).background(if (index % 2 == 0) Ink else Matcha)
+                            .clickable { onOpen(places[(index + 1) % places.size]) }.padding(horizontal = 15.dp, vertical = 13.dp)) {
+                            Text(mood, color = Color.White, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+            item { SectionTitle("SELECTED FOR YOU", "Places worth taking the long way for") }
+            items(places.drop(1), key = { it.id }) { place -> PlaceRow(place, place.id in saved, onOpen, onSave) }
+        }
         item {
             Text("KOMOREBI  ·  DISCOVER JAPAN BEYOND THE ORDINARY", color = Muted, fontSize = 8.sp,
                 letterSpacing = 1.sp, modifier = Modifier.padding(22.dp))
         }
     }
 }
-
 
 @Composable
 private fun CinematicHero(place: Place, saved: Boolean, onOpen: () -> Unit, onSave: () -> Unit) {
