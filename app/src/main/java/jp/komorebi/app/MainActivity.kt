@@ -53,28 +53,29 @@ private object MotionTokens { const val revealMs = 720 }
 
 private data class Place(
     val id: String, val name: String, val japanese: String, val region: String,
-    val category: String, val description: String, val image: String, val coordinates: String
+    val category: String, val description: String, val image: String, val coordinates: String,
+    val latitude: Double, val longitude: Double
 )
 
 private val places = listOf(
     Place("fushimi", "Fushimi Inari Taisha", "伏見稲荷大社", "Kyoto · Kansai", "Shrine",
         "A mountainside shrine known for its thousands of vermilion torii gates and forest paths.",
-        "https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=1200", "34.9671° N, 135.7727° E"),
+        "https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=1200", "34.9671° N, 135.7727° E", 34.9671, 135.7727),
     Place("aoshima", "Aoshima Island", "青島", "Miyazaki · Kyushu", "Coast",
         "A small coastal island surrounded by wave-carved rock formations known as the Devil's Washboard.",
-        "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200", "31.8024° N, 131.4748° E"),
+        "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200", "31.8024° N, 131.4748° E", 31.8024, 131.4748),
     Place("shirakawa", "Shirakawa-go", "白川郷", "Gifu · Chubu", "Village",
         "A mountain village celebrated for its traditional gassho-zukuri farmhouses.",
-        "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200", "36.2576° N, 136.9063° E"),
+        "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200", "36.2576° N, 136.9063° E", 36.2576, 136.9063),
     Place("arashiyama", "Arashiyama Bamboo Grove", "嵐山 竹林", "Kyoto · Kansai", "Nature",
         "A celebrated bamboo-lined walking route in the Arashiyama district of western Kyoto.",
-        "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200", "35.0170° N, 135.6710° E"),
+        "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200", "35.0170° N, 135.6710° E", 35.0170, 135.6710),
     Place("miyajima", "Miyajima", "宮島", "Hiroshima · Chugoku", "Island",
         "An island known for Itsukushima Shrine and its sea-facing torii gate.",
-        "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=1200", "34.2960° N, 132.3197° E"),
+        "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=1200", "34.2960° N, 132.3197° E", 34.2960, 132.3197),
     Place("takachiho", "Takachiho Gorge", "高千穂峡", "Miyazaki · Kyushu", "Nature",
         "A dramatic gorge in northern Miyazaki, shaped by ancient volcanic activity.",
-        "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200", "32.7116° N, 131.3077° E")
+        "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200", "32.7116° N, 131.3077° E", 32.7116, 131.3077)
 )
 
 private enum class Tab(val title: String) {
@@ -364,22 +365,44 @@ private fun PlaceRow(place: Place, saved: Boolean, onOpen: (Place) -> Unit, onSa
 
 @Composable
 private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Place) -> Unit) {
-    val results = places.filter { p ->
-        query.isBlank() || listOf(p.name, p.japanese, p.region, p.category, p.description).any { it.contains(query, true) }
+    var category by remember { mutableStateOf("All") }
+    val categories = listOf("All", "Nature", "Shrine", "Village", "Island", "Coast")
+    val results = places.filter { place ->
+        val matchesQuery = query.isBlank() || listOf(
+            place.name, place.japanese, place.region, place.category, place.description
+        ).any { it.contains(query, ignoreCase = true) }
+        val matchesCategory = category == "All" || place.category.equals(category, ignoreCase = true)
+        matchesQuery && matchesCategory
     }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(horizontal = 22.dp).padding(top = 24.dp, bottom = 14.dp)) {
-            Text("EXPLORE THE ATLAS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
-            Text("Where will Japan take you?", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Light)
-            Spacer(Modifier.height(15.dp))
-            SearchField(query, onQuery)
+        Column(Modifier.padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 10.dp)) {
+            Text("THE JAPAN ATLAS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+            Text("Explore by geography.", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Light)
             Spacer(Modifier.height(12.dp))
-            Text("${results.size} CURATED PLACES", color = Muted, fontSize = 9.sp, letterSpacing = 1.3.sp)
+            SearchField(query, onQuery)
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                categories.forEach { item ->
+                    FilterChip(
+                        selected = category == item,
+                        onClick = { category = item },
+                        label = { Text(item, fontSize = 11.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Ink,
+                            selectedLabelColor = Color.White,
+                            containerColor = Paper,
+                            labelColor = Muted
+                        )
+                    )
+                }
+            }
         }
-        LazyColumn(contentPadding = PaddingValues(bottom = 20.dp)) {
-            items(results, key = { it.id }) { PlaceRow(it, false, onOpen, {}) }
-            if (results.isEmpty()) item { Text("No places found. Try a region, city or category.", color = Muted, modifier = Modifier.padding(24.dp)) }
-        }
+        JapanAtlasMap(
+            visiblePlaces = results,
+            onPlaceSelected = {},
+            onOpenPlace = onOpen,
+            modifier = Modifier.weight(1f).fillMaxWidth()
+        )
     }
 }
 
