@@ -3,9 +3,16 @@ package jp.komorebi.app
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
+import android.Manifest
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
 import android.animation.ValueAnimator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -493,10 +500,56 @@ private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Pla
     var osmLoading by remember { mutableStateOf(false) }
     var osmError by remember { mutableStateOf<String?>(null) }
     var osmSearched by remember { mutableStateOf(false) }
+    var nearbyResults by remember { mutableStateOf<List<OsmPlace>>(emptyList()) }
+    var nearbyLoading by remember { mutableStateOf(false) }
+    var nearbyError by remember { mutableStateOf<String?>(null) }
+    var nearbyRadius by remember { mutableIntStateOf(3000) }
+    var userLocation by remember { mutableStateOf<Location?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val categories = listOf("All", "Nature", "Shrine", "Village", "Island", "Coast")
     val results = DestinationSearch.filter(places, query, category)
+
+    fun fetchNearby(location: Location) {
+        userLocation = location
+        nearbyLoading = true
+        nearbyError = null
+        scope.launch {
+            try { nearbyResults = OpenStreetMapRepository.nearby(location.latitude, location.longitude, nearbyRadius) }
+            catch (error: Exception) { nearbyError = error.message ?: "Nearby OpenStreetMap data is temporarily unavailable." }
+            finally { nearbyLoading = false }
+        }
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants.values.any { it }) {
+            val manager = context.getSystemService(android.content.Context.LOCATION_SERVICE) as LocationManager
+            val location = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+                .filter { provider -> try { manager.isProviderEnabled(provider) } catch (_: Exception) { false } }
+                .mapNotNull { provider -> try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null } }
+                .maxByOrNull { it.time }
+            if (location == null) nearbyError = "No recent device location is available. Turn on location and try again."
+            else fetchNearby(location)
+        } else nearbyError = "Location permission was denied. You can still search OpenStreetMap by name."
+    }
+
+    fun requestNearby() {
+        val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (!fine && !coarse) {
+            locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            return
+        }
+        val manager = context.getSystemService(android.content.Context.LOCATION_SERVICE) as LocationManager
+        val location = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .filter { provider -> try { manager.isProviderEnabled(provider) } catch (_: Exception) { false } }
+            .mapNotNull { provider -> try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null } }
+            .maxByOrNull { it.time }
+        if (location == null) nearbyError = "No recent device location is available. Turn on location and try again."
+        else fetchNearby(location)
+    }
 
     fun searchOpenStreetMap() {
         if (query.trim().length < 2) {
@@ -525,7 +578,7 @@ private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Pla
                     Text("Explore nearby & beyond.", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Row(Modifier.clip(CircleShape).background(Color.White).padding(4.dp)) {
-                    listOf("Map", "List", "OSM").forEach { mode ->
+                    listOf("Map", "List", "OSM", "Nearby").forEach { mode ->
                         Box(Modifier.clip(CircleShape)
                             .background(if (viewMode == mode) Ink else Color.Transparent)
                             .clickable { viewMode = mode }
@@ -537,7 +590,7 @@ private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Pla
             }
             Spacer(Modifier.height(11.dp))
             SearchField(query, onQuery)
-            if (viewMode != "OSM") {
+            if (viewMode != "OSM" && viewMode != "Nearby") {
                 Spacer(Modifier.height(7.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     categories.forEach { item ->
@@ -566,6 +619,20 @@ private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Pla
                 }
                 Text("Live community-mapped results for Japan. Coverage and place details vary.", color = Muted, fontSize = 10.sp,
                     modifier = Modifier.padding(top = 5.dp))
+            } else {
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(3000, 10000, 25000).forEach { radius ->
+                        FilterChip(selected = nearbyRadius == radius, onClick = { nearbyRadius = radius },
+                            label = { Text("${radius / 1000} km", fontSize = 10.sp) }, shape = CircleShape)
+                    }
+                }
+                Button(onClick = ::requestNearby, enabled = !nearbyLoading, modifier = Modifier.fillMaxWidth(),
+                    shape = CircleShape, colors = ButtonDefaults.buttonColors(containerColor = Ink)) {
+                    Text(if (nearbyLoading) "Loading nearby places…" else "Use my location · Find nearby")
+                }
+                Text("Uses your device's last known location. Location is accessed only after permission.",
+                    color = Muted, fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
         when (viewMode) {
@@ -579,6 +646,39 @@ private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Pla
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 items(results, key = { it.id }) { place -> PlaceRow(place, false, onOpen) { } }
+            }
+            "Nearby" -> {
+                when {
+                    nearbyError != null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Nearby search unavailable", color = Ink, fontWeight = FontWeight.SemiBold)
+                        Text(nearbyError!!, color = Muted, fontSize = 12.sp)
+                        TextButton(onClick = ::requestNearby) { Text("Retry", color = Vermilion) }
+                    }
+                    nearbyLoading -> Column(Modifier.fillMaxWidth().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = Vermilion)
+                        Text("Loading live places near your location…", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
+                    }
+                    userLocation == null -> Column(Modifier.fillMaxWidth().padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Discover places around you", color = Ink, fontWeight = FontWeight.SemiBold)
+                        Text("Grant location access and tap the button above.", color = Muted, fontSize = 12.sp)
+                    }
+                    nearbyResults.isEmpty() -> Column(Modifier.fillMaxWidth().padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("No mapped places returned in this radius.", color = Ink, fontWeight = FontWeight.SemiBold)
+                        Text("Try a larger radius or refresh. OpenStreetMap coverage varies by area.", color = Muted, fontSize = 12.sp)
+                    }
+                    else -> LazyColumn(
+                        modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(nearbyResults, key = { it.id }) { place ->
+                            OsmPlaceRow(place) {
+                                val uri = Uri.parse("geo:${place.latitude},${place.longitude}?q=${place.latitude},${place.longitude}(${Uri.encode(place.name)})")
+                                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            }
+                        }
+                        item { Text("Data © OpenStreetMap contributors · ODbL", color = Muted, fontSize = 9.sp, modifier = Modifier.padding(10.dp)) }
+                    }
+                }
             }
             else -> {
                 if (osmError != null) {
