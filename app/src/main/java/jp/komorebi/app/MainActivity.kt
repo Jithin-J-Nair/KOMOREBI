@@ -1,6 +1,8 @@
 package jp.komorebi.app
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.animation.ValueAnimator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,8 +31,11 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import jp.komorebi.app.data.OsmPlace
+import jp.komorebi.app.data.OpenStreetMapRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -485,8 +490,34 @@ private fun PlaceRow(place: Place, saved: Boolean, onOpen: (Place) -> Unit, onSa
 private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Place) -> Unit) {
     var category by remember { mutableStateOf("All") }
     var viewMode by remember { mutableStateOf("Map") }
+    var osmResults by remember { mutableStateOf<List<OsmPlace>>(emptyList()) }
+    var osmLoading by remember { mutableStateOf(false) }
+    var osmError by remember { mutableStateOf<String?>(null) }
+    var osmSearched by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val categories = listOf("All", "Nature", "Shrine", "Village", "Island", "Coast")
     val results = DestinationSearch.filter(places, query, category)
+
+    fun searchOpenStreetMap() {
+        if (query.trim().length < 2) {
+            osmError = "Enter at least two characters to search OpenStreetMap."
+            return
+        }
+        osmLoading = true
+        osmError = null
+        osmSearched = true
+        scope.launch {
+            try {
+                osmResults = OpenStreetMapRepository.search(query)
+            } catch (error: Exception) {
+                osmError = error.message ?: "OpenStreetMap search is temporarily unavailable."
+            } finally {
+                osmLoading = false
+            }
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 18.dp).padding(top = 16.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -495,53 +526,112 @@ private fun ExploreScreen(query: String, onQuery: (String) -> Unit, onOpen: (Pla
                     Text("Explore nearby & beyond.", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Row(Modifier.clip(CircleShape).background(Color.White).padding(4.dp)) {
-                    listOf("Map", "List").forEach { mode ->
+                    listOf("Map", "List", "OSM").forEach { mode ->
                         Box(Modifier.clip(CircleShape)
                             .background(if (viewMode == mode) Ink else Color.Transparent)
                             .clickable { viewMode = mode }
-                            .padding(horizontal = 14.dp, vertical = 9.dp)) {
-                            Text(mode, color = if (viewMode == mode) Color.White else Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            .padding(horizontal = 11.dp, vertical = 9.dp)) {
+                            Text(mode, color = if (viewMode == mode) Color.White else Muted, fontSize = 10.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
             }
             Spacer(Modifier.height(11.dp))
             SearchField(query, onQuery)
-            Spacer(Modifier.height(7.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                categories.forEach { item ->
-                    FilterChip(
-                        selected = category == item,
-                        onClick = { category = item },
-                        label = { Text(item, fontSize = 11.sp) },
-                        shape = CircleShape,
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Peach, selectedLabelColor = Ink,
-                            containerColor = Color.White, labelColor = Muted
+            if (viewMode != "OSM") {
+                Spacer(Modifier.height(7.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    categories.forEach { item ->
+                        FilterChip(
+                            selected = category == item,
+                            onClick = { category = item },
+                            label = { Text(item, fontSize = 11.sp) },
+                            shape = CircleShape,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Peach, selectedLabelColor = Ink,
+                                containerColor = Color.White, labelColor = Muted
+                            )
                         )
-                    )
+                    }
                 }
+            } else {
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = ::searchOpenStreetMap,
+                    enabled = !osmLoading,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = Ink)
+                ) {
+                    Text(if (osmLoading) "Searching OpenStreetMap…" else "Search live OpenStreetMap  ↗")
+                }
+                Text("Live community-mapped results for Japan. Coverage and place details vary.", color = Muted, fontSize = 10.sp,
+                    modifier = Modifier.padding(top = 5.dp))
             }
         }
-        if (viewMode == "Map") {
-            JapanAtlasMap(
-                visiblePlaces = results,
-                onPlaceSelected = {},
-                onOpenPlace = onOpen,
+        when (viewMode) {
+            "Map" -> JapanAtlasMap(
+                visiblePlaces = results, onPlaceSelected = {}, onOpenPlace = onOpen,
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )
-        } else if (results.isEmpty()) {
-            EmptySearchState()
-        } else {
-            LazyColumn(
+            "List" -> if (results.isEmpty()) EmptySearchState() else LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 5.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                items(results, key = { it.id }) { place ->
-                    PlaceRow(place, false, onOpen) { }
+                items(results, key = { it.id }) { place -> PlaceRow(place, false, onOpen) { } }
+            }
+            else -> {
+                if (osmError != null) {
+                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("OpenStreetMap search failed", color = Ink, fontWeight = FontWeight.SemiBold)
+                        Text(osmError!!, color = Muted, fontSize = 12.sp)
+                        TextButton(onClick = ::searchOpenStreetMap) { Text("Retry", color = Vermilion) }
+                    }
+                } else if (osmLoading) {
+                    Column(Modifier.fillMaxWidth().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = Vermilion)
+                        Text("Searching live OpenStreetMap data…", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
+                    }
+                } else if (osmSearched && osmResults.isEmpty()) {
+                    Column(Modifier.fillMaxWidth().padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("No OpenStreetMap results for this search.", color = Ink, fontWeight = FontWeight.SemiBold)
+                        Text("Try a broader term or another spelling.", color = Muted, fontSize = 12.sp)
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(osmResults, key = { it.id }) { place ->
+                            OsmPlaceRow(place) {
+                                val uri = Uri.parse("geo:${place.latitude},${place.longitude}?q=${place.latitude},${place.longitude}(${Uri.encode(place.name)})")
+                                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            }
+                        }
+                        item {
+                            Text("Data © OpenStreetMap contributors · ODbL", color = Muted, fontSize = 9.sp,
+                                modifier = Modifier.padding(10.dp))
+                        }
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun OsmPlaceRow(place: OsmPlace, onDirections: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(15.dp)) {
+        Text(place.category.uppercase(), color = Vermilion, fontSize = 9.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(4.dp))
+        Text(place.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        place.address?.let { Text(it, color = Muted, fontSize = 11.sp, lineHeight = 16.sp) }
+        place.openingHours?.let { Text("OSM opening-hours tag: $it", color = Muted, fontSize = 10.sp) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("OSM · ${place.latitude}, ${place.longitude}", color = Muted, fontSize = 9.sp, modifier = Modifier.weight(1f))
+            TextButton(onClick = onDirections) { Text("Directions ↗", color = Vermilion) }
         }
     }
 }
