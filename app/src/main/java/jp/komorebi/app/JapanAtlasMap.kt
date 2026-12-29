@@ -66,21 +66,21 @@ internal fun JapanAtlasMap(
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9101820))))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66FFFFFF))))
                 .padding(horizontal = 15.dp, vertical = 14.dp)
         ) {
             val active = activePlace
             if (active != null) {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(5.dp)).background(Color(0xFFFFFDF8))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color.White)
                         .clickable { onOpenPlace(active) }.padding(11.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AsyncImage(active.image, active.name, Modifier.size(62.dp).clip(RoundedCornerShape(3.dp)), contentScale = ContentScale.Crop)
+                    AsyncImage(active.image, active.name, Modifier.size(68.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
                     Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
-                        Text(active.region.uppercase(), color = Color(0xFFD94F30), fontSize = 8.sp, letterSpacing = 1.sp)
-                        Text(active.name, color = Color(0xFF101820), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Text(active.japanese, color = Color(0xFF66785F), fontSize = 11.sp)
+                        Text(active.region.uppercase(), color = Color(0xFFF05A32), fontSize = 8.sp, letterSpacing = 1.sp)
+                        Text(active.name, color = Color(0xFF202124), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(active.japanese, color = Color(0xFF777A7D), fontSize = 11.sp)
                     }
                     Icon(Icons.Outlined.ChevronRight, null, tint = Color(0xFF858780))
                 }
@@ -105,8 +105,8 @@ internal fun JapanAtlasMap(
                             }
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = .65f))
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF202124)),
+                        border = BorderStroke(1.dp, Color(0xFFE3E3E3))
                     ) {
                         Icon(Icons.Outlined.Directions, null)
                         Spacer(Modifier.width(6.dp))
@@ -115,20 +115,20 @@ internal fun JapanAtlasMap(
                     Button(
                         onClick = { onOpenPlace(active) },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD94F30)),
-                        shape = RoundedCornerShape(3.dp)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF202124)),
+                        shape = RoundedCornerShape(24.dp)
                     ) { Text("Explore place") }
                 }
             } else {
                 Text(
                     visiblePlaces.size.toString() + if (mapReady) " CURATED PLACES" else " PLACES · LOADING ATLAS",
-                    color = Color.White, fontSize = 9.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold
+                    color = Color(0xFF202124), fontSize = 9.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold
                 )
                 Spacer(Modifier.height(5.dp))
                 Text(
                     if (visiblePlaces.isEmpty()) "No matching places. Change your search or filters."
                     else "Move around Japan. Select a marker to discover a place.",
-                    color = Color.White.copy(alpha = .88f), fontSize = 12.sp
+                    color = Color(0xFF5F6368), fontSize = 12.sp
                 )
             }
         }
@@ -146,7 +146,7 @@ internal fun JapanAtlasMap(
 
     LaunchedEffect(mapView) {
         mapView.getMapAsync { map ->
-            map.setStyle("https://tiles.openfreemap.org/styles/liberty") { style ->
+            map.setStyle("https://tiles.openfreemap.org/styles/positron") { style ->
                 map.cameraPosition = CameraPosition.Builder()
                     .target(LatLng(36.2048, 138.2529))
                     .zoom(4.3)
