@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -132,7 +131,7 @@ private fun KomorebiApp() {
                             val icon = when (item) {
                                 Tab.Discover -> Icons.Outlined.Explore
                                 Tab.Explore -> Icons.Outlined.Map
-                                Tab.Trips -> Icons.Outlined.Luggage
+                                Tab.Trips -> Icons.Outlined.CalendarMonth
                                 Tab.Saved -> Icons.Outlined.BookmarkBorder
                                 Tab.Profile -> Icons.Outlined.PersonOutline
                             }
@@ -207,7 +206,7 @@ private fun DiscoverScreen(
                         Text("EXPLORE FUSHIMI INARI  ↗", color = Color.White, fontSize = 10.sp, letterSpacing = 1.sp)
                     }
                     IconButton(onClick = { onSave(places[0].id) }, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).background(Color.Black.copy(.25f), CircleShape)) {
-                        Icon(if (places[0].id in saved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, tint = Color.White)
+                        Icon(if (places[0].id in saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, tint = Color.White)
                     }
                 }
             }
@@ -270,7 +269,7 @@ private fun PlaceRow(place: Place, saved: Boolean, onOpen: (Place) -> Unit, onSa
             Text(place.category.uppercase(), color = Vermilion, fontSize = 8.sp, letterSpacing = 1.sp)
         }
         IconButton(onClick = { onSave(place.id) }) {
-            Icon(if (saved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, tint = if (saved) Vermilion else Muted)
+            Icon(if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, tint = if (saved) Vermilion else Muted)
         }
     }
 }
@@ -306,7 +305,7 @@ private fun PlaceDetail(place: Place, saved: Boolean, onBack: () -> Unit, onSave
                 Icon(Icons.Filled.ArrowBack, null, tint = Color.White)
             }
             IconButton(onClick = onSave, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).background(Color.Black.copy(.25f), CircleShape)) {
-                Icon(if (saved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, tint = Color.White)
+                Icon(if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, tint = Color.White)
             }
             Column(Modifier.align(Alignment.BottomStart).padding(23.dp)) {
                 Text(place.region.uppercase(), color = Color.White.copy(.8f), fontSize = 9.sp, letterSpacing = 2.sp)
@@ -327,7 +326,7 @@ private fun PlaceDetail(place: Place, saved: Boolean, onBack: () -> Unit, onSave
         }
         Row(Modifier.fillMaxWidth().background(Paper).padding(15.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = onSave, modifier = Modifier.weight(1f), shape = RoundedCornerShape(3.dp)) {
-                Icon(if (saved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, modifier = Modifier.size(17.dp))
+                Icon(if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, modifier = Modifier.size(17.dp))
                 Spacer(Modifier.width(5.dp)); Text(if (saved) "Saved" else "Save place")
             }
             Button(onClick = onAddTrip, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Vermilion), shape = RoundedCornerShape(3.dp)) {
