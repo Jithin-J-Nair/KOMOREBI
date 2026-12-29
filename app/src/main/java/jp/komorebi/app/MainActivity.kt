@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,6 +96,12 @@ class MainActivity : ComponentActivity() {
 private fun KomorebiApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("komorebi-local", 0) }
+    val database = remember { jp.komorebi.app.data.KomorebiDatabase.get(context) }
+    LaunchedEffect(database) {
+        withContext(Dispatchers.IO) {
+            jp.komorebi.app.data.LegacyPreferencesMigration.migrateIfNeeded(context, database)
+        }
+    }
     var saved by remember { mutableStateOf(prefs.getStringSet("saved", emptySet())?.toSet() ?: emptySet()) }
     var trips by remember { mutableStateOf(prefs.getStringSet("trips", emptySet())?.toSet() ?: emptySet()) }
     var tripPlaces by remember { mutableStateOf(prefs.getStringSet("trip-places", emptySet())?.toSet() ?: emptySet()) }
