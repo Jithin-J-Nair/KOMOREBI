@@ -30,7 +30,7 @@
 
 ## Defects and risks found
 
-1. **Trip discoverability:** a journey row displayed its name and destination count but did not open an itinerary screen. Addressed on this branch with a local trip detail/editor view.
+0. **Discover search behavior:** the Discover search field accepted text but originally left the editorial list unchanged. Fixed on this branch so search switches to filtered results and presents an explicit empty state.\n1. **Trip discoverability:** a journey row displayed its name and destination count but did not open an itinerary screen. Addressed on this branch with a local trip detail/editor view.
 2. **Trip editing gap:** the existing model allowed adding a destination while creating a journey from a place detail, but there was no general add/remove workflow. Addressed for the current curated place set; no dates or day scheduling are claimed.
 3. **Reduced-motion gap:** the hero used an infinite scale animation regardless of the Android animator setting. Addressed by disabling the scale animation when system animations are disabled.
 4. **Search testability:** filtering was embedded in a composable. Extracted to a pure domain function so it can be unit tested.
