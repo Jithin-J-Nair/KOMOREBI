@@ -83,6 +83,7 @@ private fun KomorebiApp() {
     val prefs = remember { context.getSharedPreferences("komorebi-local", 0) }
     var saved by remember { mutableStateOf(prefs.getStringSet("saved", emptySet())?.toSet() ?: emptySet()) }
     var trips by remember { mutableStateOf(prefs.getStringSet("trips", emptySet())?.toSet() ?: emptySet()) }
+    var tripPlaces by remember { mutableStateOf(prefs.getStringSet("trip-places", emptySet())?.toSet() ?: emptySet()) }
     var tab by remember { mutableStateOf(Tab.Discover) }
     var selected by remember { mutableStateOf<Place?>(null) }
     var query by remember { mutableStateOf("") }
@@ -99,6 +100,11 @@ private fun KomorebiApp() {
             val next = trips + tripName.trim()
             trips = next
             prefs.edit().putStringSet("trips", next).apply()
+            selected?.let { place ->
+                val links = tripPlaces + "${tripName.trim()}|${place.id}"
+                tripPlaces = links
+                prefs.edit().putStringSet("trip-places", links).apply()
+            }
         }
         tripName = ""
         dialog = false
@@ -121,7 +127,7 @@ private fun KomorebiApp() {
                         when (tab) {
                             Tab.Discover -> DiscoverScreen(saved, query, { query = it }, { selected = it }, ::toggleSaved)
                             Tab.Explore -> ExploreScreen(query, { query = it }, { selected = it })
-                            Tab.Trips -> TripsScreen(trips, { dialog = true })
+                            Tab.Trips -> TripsScreen(trips, tripPlaces, { dialog = true })
                             Tab.Saved -> SavedScreen(saved, { selected = it }, ::toggleSaved)
                             Tab.Profile -> ProfileScreen()
                         }
@@ -153,10 +159,10 @@ private fun KomorebiApp() {
     if (dialog) {
         AlertDialog(
             onDismissRequest = { dialog = false },
-            title = { Text("Create a journey", fontWeight = FontWeight.SemiBold) },
+            title = { Text(if (selected == null) "Create a journey" else "Start a journey with this place", fontWeight = FontWeight.SemiBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Give your Japan journey a name.", color = Muted, fontSize = 13.sp)
+                    Text(if (selected == null) "Give your Japan journey a name." else "This place will be added to your new journey.", color = Muted, fontSize = 13.sp)
                     OutlinedTextField(value = tripName, onValueChange = { tripName = it },
                         placeholder = { Text("e.g. Spring in Kyushu") }, singleLine = true)
                 }
@@ -321,7 +327,7 @@ private fun PlaceDetail(place: Place, saved: Boolean, onBack: () -> Unit, onSave
             Text("LOCATION", color = Muted, fontSize = 9.sp, letterSpacing = 1.4.sp)
             Text(place.coordinates, color = Ink, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(15.dp))
-            Text("Editorial overview. Check official sources for current access, opening hours and transport information.",
+            Text("Illustrative Unsplash photography. Check official sources for current access, opening hours and transport information.",
                 color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
         }
         Row(Modifier.fillMaxWidth().background(Paper).padding(15.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -357,7 +363,7 @@ private fun SavedScreen(saved: Set<String>, onOpen: (Place) -> Unit, onSave: (St
 }
 
 @Composable
-private fun TripsScreen(trips: Set<String>, onCreate: () -> Unit) {
+private fun TripsScreen(trips: Set<String>, tripPlaces: Set<String>, onCreate: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(22.dp)) {
         Text("YOUR JOURNEYS", color = Vermilion, fontSize = 9.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.Bold)
         Text("The art of getting there.", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Light)
@@ -374,7 +380,7 @@ private fun TripsScreen(trips: Set<String>, onCreate: () -> Unit) {
                 }
                 Column(Modifier.padding(start = 13.dp)) {
                     Text(name, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                    Text("Journey created · Add destinations next", color = Muted, fontSize = 11.sp)
+                    Text("${tripPlaces.count { it.startsWith("$name|") }} destinations added", color = Muted, fontSize = 11.sp)
                 }
             }
             HorizontalDivider(color = Color(0xFFE7E1D6))
