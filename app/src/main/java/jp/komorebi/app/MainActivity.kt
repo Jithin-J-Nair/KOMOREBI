@@ -292,8 +292,7 @@ private fun WelcomeHero(onExplore: () -> Unit, onSearch: () -> Unit) {
         Column {
             Text("YOUR JAPAN STORY STARTS HERE", color = Color.White.copy(.88f), fontSize = 9.sp, letterSpacing = 1.5.sp)
             Spacer(Modifier.height(12.dp))
-            Text("Find your own
-way through Japan.", color = Color.White, fontSize = 31.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold)
+            Text("Find your own\nway through Japan.", color = Color.White, fontSize = 31.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(14.dp))
             Row(Modifier.clip(CircleShape).background(Color.White.copy(.22f)).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
