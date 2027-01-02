@@ -1,45 +1,71 @@
-# KOMOREBI — Native Android
+<div align="center">
+
+# KOMOREBI
 
 **Discover Japan Beyond the Ordinary.**
 
-KOMOREBI is being built as a native Android travel discovery and journey-planning app.
+A native Android travel app for exploring all of Japan — 184 curated destinations across all 47 prefectures, live places near you, mountain terrain in 3D, and a Japan Studio with stamps, offline packs and transit links.
 
-## Current Android foundation
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
+[![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
+[![Version](https://img.shields.io/badge/version-1.8.1-orange.svg)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-- Kotlin + Jetpack Compose (native Android; not a web wrapper).
-- Five primary areas: Discover, Explore, Trips, Saved and Profile.
-- Editorial Discover home and destination detail screen.
-- Search across destination names, Japanese names, regions, categories and descriptions.
-- Save / unsave destinations with on-device persistence.
-- Create trip names with on-device persistence.
-- GitHub Actions workflow that builds a debug APK and uploads it as an artifact.
+</div>
 
-## Build locally
+---
 
-Requirements: JDK 17, Android SDK 35 and Gradle 8.9.
+## What it does
+
+- **Discover** — editorial home with vermilion-gradient hero, seasonal picks and hidden Japan
+- **Explore** — pale full-screen OpenStreetMap with floating cards, orange halo markers, clustering and live search
+- **184 curated destinations** — all 47 prefectures, deep stories, sub-places, legends, 915 licence-verified photos
+- **Live places** — restaurants, hotels, izakaya, bars, shops, campsites near your GPS position, auto-refreshing, enriched with Google ratings, hours, phone, website and photos through your own Places API key
+- **Mountain Terrain 3D** — real SRTM elevation mesh with snowline, contours, fog, camp and hut markers with detail pages
+- **Japan Studio** — Today (weather-aware picks), Stamps rally, Offline region packs, Transit operator links, Create shortcuts
+- **Trips & Saved** — collections and trip planning persisted on-device with Room
+- **Motion everywhere** — spring buttons, staggered reveals, shared-element-style detail opens, reduced-motion respected
+- **English / Japanese** toggle across the UI
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Language | Kotlin |
+| UI | Jetpack Compose, Material 3 |
+| Persistence | Room |
+| Maps | OpenStreetMap (osmdroid), live Overpass places |
+| Places data | Google Places API (New), user-supplied key stored encrypted on-device |
+| Terrain | AWS Terrarium SRTM tiles, custom Compose canvas mesh |
+| Weather | Open-Meteo |
+| Images | Wikimedia Commons, licence-verified (CC0 / PD / CC BY / CC BY-SA) |
+
+## Build
+
+Requirements: JDK 17, Android SDK 35.
 
 ```bash
-gradle --no-daemon :app:assembleDebug
-gradle --no-daemon :app:testDebugUnitTest
+git clone https://github.com/Jithin-J-Nair/KOMOREBI.git
+cd KOMOREBI
+./gradlew :app:assembleRelease
+./gradlew :app:testDebugUnitTest
 ```
 
-APK output: `app/build/outputs/apk/debug/app-debug.apk`.
+Open the project in Android Studio and let Gradle sync. The Google Places key is optional: paste your own key in the app under Profile to enable ratings, hours and Google photos. Never commit a key.
 
-## Download the debug APK from GitHub
+## Honest status
 
-1. Open the repository's **Actions** tab.
-2. Select **Android debug APK**.
-3. Open the latest successful run.
-4. Download the `komorebi-debug-apk` artifact.
+Version 1.8.1 is a working, installable app, not yet a Play Store release.
 
-## Honest implementation status
+Known limits: base map is OpenStreetMap rather than Google Maps, AR is sensor-based rather than ARCore, train timetables link to official operators (licensed feeds), destination data is bundled rather than served by a backend, and Play publishing still needs an upload keystore and Play Console account. See [docs/PLAY_CHECKLIST.md](docs/PLAY_CHECKLIST.md).
 
-This is the first Android foundation, not a production release. The initial destination list is a small editorial seed and images are fetched from Unsplash. Saved places and trip names are stored locally on the device.
+## Author
 
-Not implemented yet: nationwide verified destination coverage, in-app routing and route planning, verified opening hours / transport data, production destination API, PostgreSQL/PostGIS, accounts and cloud sync, full itinerary editing, AI concierge, admin CMS, analytics, release signing and production security review. These are tracked in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+**Jithin** — based in Japan.
 
-External imagery is illustrative and must be replaced with licensed, destination-verified photography and proper attribution before public release.
+[Portfolio](https://jithinjnair.com) · [GitHub](https://github.com/Jithin-J-Nair) · [LinkedIn](https://www.linkedin.com/in/jithin-j-nair/)
 
+## License
 
-## Map data and attribution
-The Explore map uses MapLibre Native Android and the OpenFreeMap Liberty vector style. Map data is OpenStreetMap-derived. Keep the renderer's attribution visible; OpenFreeMap's published attribution is "OpenFreeMap © OpenMapTiles Data from OpenStreetMap". See [OpenFreeMap's mobile quick start](https://openfreemap.org/quick_start/) and [MapLibre Native Android](https://github.com/maplibre/maplibre-native). The current six marker locations are curated app seed records, not a comprehensive Japan gazetteer.
+[MIT](LICENSE)
