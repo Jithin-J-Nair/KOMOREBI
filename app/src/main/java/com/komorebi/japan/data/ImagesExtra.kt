@@ -1,0 +1,68 @@
+package com.komorebi.japan.data
+
+/** Credits for bundled mains added by scripts/fetch_gallery.py
+ * (destinations missing from Images.kt, incl. mt-fuji). Same
+ * license rule: CC0 / Public domain / CC BY / CC BY-SA only. */
+object ImagesExtra {
+    private val part0: Map<String, PhotoCredit> = mapOf(
+        "akiyoshidai" to PhotoCredit("Akiyoshi-do-entrance.jpg", "Public domain", "Thomas Stepleton", "https://commons.wikimedia.org/wiki/File:Akiyoshi-do-entrance.jpg"),
+        "amakusa" to PhotoCredit("Oyanojima Island and Iwajima Island from Temmonkyo Bridge.jpg", "CC BY-SA 4.0", "そらみみ", "https://commons.wikimedia.org/wiki/File%3AOyanojima_Island_and_Iwajima_Island_from_Temmonkyo_Bridge.jpg"),
+        "aoshima-miyazaki" to PhotoCredit("View_of_Aoshima_Island_from_Aoshima_Subtropical_Botanical_Garden_2.jpg", "CC BY-SA 4.0", "そらみみ", "https://commons.wikimedia.org/wiki/File:View_of_Aoshima_Island_from_Aoshima_Subtropical_Botanical_Garden_2.jpg"),
+        "ashikaga-flower-park" to PhotoCredit("Ashikaga_Flower_Park,_Tochigi_Prefecture;_May_2019_(01).jpg", "CC BY 2.0", "雷太", "https://commons.wikimedia.org/wiki/File:Ashikaga_Flower_Park,_Tochigi_Prefecture;_May_2019_(01).jpg"),
+        "echigo-yuzawa" to PhotoCredit("Echigo-Yuzawa,_Niigata_2022-08-10.jpg", "CC BY-SA 2.0", "Koichi Hayakawa", "https://commons.wikimedia.org/wiki/File:Echigo-Yuzawa,_Niigata_2022-08-10.jpg"),
+        "enoshima" to PhotoCredit("1_Chome_Enoshima,_Fujisawa-shi,_Kanagawa-ken_251-0036,_Japan_-_panoramio.jpg", "CC BY-SA 3.0", "jetsun", "https://commons.wikimedia.org/wiki/File:1_Chome_Enoshima,_Fujisawa-shi,_Kanagawa-ken_251-0036,_Japan_-_panoramio.jpg"),
+        "gero-onsen" to PhotoCredit("Gero_Onsen_Gassho-mura_20230715_06.jpg", "CC0", "先従隗始", "https://commons.wikimedia.org/wiki/File:Gero_Onsen_Gassho-mura_20230715_06.jpg"),
+        "gokayama-ainokura" to PhotoCredit("Gokayama_Ainokura_Haus.jpg", "CC BY-SA 4.0", "Zairon", "https://commons.wikimedia.org/wiki/File:Gokayama_Ainokura_Haus.jpg"),
+        "gujo-hachiman" to PhotoCredit("Gujo_Gifu_Japan.jpg", "CC BY-SA 3.0", "Jialiang Gao www.peace-on-earth.org", "https://commons.wikimedia.org/wiki/File:Gujo_Gifu_Japan.jpg"),
+        "ikaho-onsen" to PhotoCredit("Ikaho_Onsen_steps_from_above_2.jpg", "CC BY-SA 4.0", "NMaia", "https://commons.wikimedia.org/wiki/File:Ikaho_Onsen_steps_from_above_2.jpg"),
+        "ise-jingu" to PhotoCredit("Naiku_04.jpg", "CC BY-SA 4.0", "N yotarou", "https://commons.wikimedia.org/wiki/File:Naiku_04.jpg"),
+        "itoshima" to PhotoCredit("Futamigaura_in_Itoshima,_Fukuoka.jpg", "CC BY 2.0", "flickr - yuki5287", "https://commons.wikimedia.org/wiki/File:Futamigaura_in_Itoshima,_Fukuoka.jpg"),
+        "izumo-taisha" to PhotoCredit("Izumo-taisha14bs4592.jpg", "CC BY 2.5", "663highland", "https://commons.wikimedia.org/wiki/File:Izumo-taisha14bs4592.jpg"),
+        "jogasaki-coast" to PhotoCredit("Jōgasaki_Coast_02.jpg", "CC BY 2.0", "Tomo", "https://commons.wikimedia.org/wiki/File:J%C5%8Dgasaki_Coast_02.jpg"),
+        "jogashima" to PhotoCredit("Jogashima_ohashi_bridge_and_Hakusyuuhi.jpg", "CC BY-SA 3.0", "Tx-re", "https://commons.wikimedia.org/wiki/File:Jogashima_ohashi_bridge_and_Hakusyuuhi.jpg"),
+        "kakunodate" to PhotoCredit("Bukeyashiki_Street_in_Kakunodate_20060506.jpg", "CC BY-SA 3.0", "(Hiroshi Sakamoto) 坂本 洋", "https://commons.wikimedia.org/wiki/File:Bukeyashiki_Street_in_Kakunodate_20060506.jpg"),
+        "kanazawa-higashi-chaya" to PhotoCredit("Higashi_Chaya_District_of_Kanazawa_-_panoramio.jpg", "CC BY-SA 3.0", "AudaCity3371", "https://commons.wikimedia.org/wiki/File:Higashi_Chaya_District_of_Kanazawa_-_panoramio.jpg"),
+        "kawagoe" to PhotoCredit("Alley_in_Kawagoe.jpg", "CC BY-SA 2.0", "Collin Grady", "https://commons.wikimedia.org/wiki/File:Alley_in_Kawagoe.jpg"),
+        "kintaikyo" to PhotoCredit("2026_Kintaikyō_Festival_(9668055).jpg", "Public domain", "U.S. Marine Corps photo by Cpl. Colin Thibault", "https://commons.wikimedia.org/wiki/File:2026_Kintaiky%C5%8D_Festival_(9668055).jpg"),
+        "kobe-kitano" to PhotoCredit("Kitano_Street_Kobe02s3s4272.jpg", "CC BY 2.5", "663highland", "https://commons.wikimedia.org/wiki/File:Kitano_Street_Kobe02s3s4272.jpg"),
+        "kokusai-dori" to PhotoCredit("Naha_Kokusai_Street_1.jpg", "CC BY 4.0", "Zairon", "https://commons.wikimedia.org/wiki/File:Naha_Kokusai_Street_1.jpg"),
+        "kunisaki-peninsula" to PhotoCredit("Nio_Guardians_Kunisaki_Long_Trail.jpg", "CC0", "Bpcon98", "https://commons.wikimedia.org/wiki/File:Nio_Guardians_Kunisaki_Long_Trail.jpg"),
+        "kurashiki-bikan" to PhotoCredit("Kurashiki_Bikan_historical_quarter_20190324.jpg", "CC BY-SA 4.0", "Suicasmo", "https://commons.wikimedia.org/wiki/File:Kurashiki_Bikan_historical_quarter_20190324.jpg"),
+        "kurokawa-onsen" to PhotoCredit("Kurokawa_Onsen_-温泉街.jpg", "CC BY 2.0", "hiroooooki from Tokyo, Japan", "https://commons.wikimedia.org/wiki/File:Kurokawa_Onsen_-%E6%B8%A9%E6%B3%89%E8%A1%97.jpg"),
+        "matsuyama-castle" to PhotoCredit("Cherry_blossoms_at_Matsuyama_Castle,_Ehime_Prefecture;_April_2017_(12).jpg", "CC BY-SA 2.0", "wongwt", "https://commons.wikimedia.org/wiki/File:Cherry_blossoms_at_Matsuyama_Castle,_Ehime_Prefecture;_April_2017_(12).jpg"),
+        "misasa-onsen" to PhotoCredit("Japan_Tottori_MitokuSan_Nageiredo_DSC01248.jpg", "CC BY-SA 3.0", "Copyright © 2003 David Monniaux", "https://commons.wikimedia.org/wiki/File:Japan_Tottori_MitokuSan_Nageiredo_DSC01248.jpg"),
+        "miyakojima" to PhotoCredit("Miyakojima_sky_view.jpg", "CC BY-SA 4.0", "Paipateroma", "https://commons.wikimedia.org/wiki/File:Miyakojima_sky_view.jpg"),
+        "motonosumi-shrine" to PhotoCredit("Motonosumi_Shrine,_Nagato;_March_2017_(21).jpg", "CC BY 2.0", "yuki5287", "https://commons.wikimedia.org/wiki/File:Motonosumi_Shrine,_Nagato;_March_2017_(21).jpg"),
+        "mt-fuji" to PhotoCredit("View_of_Mount_Fuji_from_Ōwakudani_20211202.jpg", "CC BY-SA 4.0", "Suicasmo", "https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg"),
+        "mt-nokogiri" to PhotoCredit("View_of_Mount_Nokogiri_1.jpg", "CC BY-SA 3.0", "掬茶", "https://commons.wikimedia.org/wiki/File:View_of_Mount_Nokogiri_1.jpg"),
+        "nagatoro" to PhotoCredit("Nagatoro2.jpg", "CC BY-SA 3.0", "Ocdp", "https://commons.wikimedia.org/wiki/File:Nagatoro2.jpg"),
+        "nakasu-yatai" to PhotoCredit("Hakata_yatai_and_yatai_food_-_2024_Sept_24_various_11_28_46_618000.jpeg", "CC BY 4.0", "Nesnad", "https://commons.wikimedia.org/wiki/File:Hakata_yatai_and_yatai_food_-_2024_Sept_24_various_11_28_46_618000.jpeg"),
+        "naoshima" to PhotoCredit("Beachside_Torii,_Naoshima.jpg", "CC BY-SA 3.0", "Japanexperterna.se", "https://commons.wikimedia.org/wiki/File:Beachside_Torii,_Naoshima.jpg"),
+        "noboribetsu-onsen" to PhotoCredit("Noboribetsu_marine_park_nixe.jpg", "CC BY-SA 3.0", "User:欅", "https://commons.wikimedia.org/wiki/File:Noboribetsu_marine_park_nixe.jpg"),
+        "nyuto-onsen" to PhotoCredit("Nyuto_Onsen_-_NyutoOnsen7043.jpg", "CC0", "lumoplank", "https://commons.wikimedia.org/wiki/File:Nyuto_Onsen_-_NyutoOnsen7043.jpg"),
+        "okage-yokocho" to PhotoCredit("Ise_Mie_Okage_Yokocho_17.jpg", "CC0", "Brakeet", "https://commons.wikimedia.org/wiki/File:Ise_Mie_Okage_Yokocho_17.jpg"),
+        "okinawa-churaumi" to PhotoCredit("2014-11-02_Okinawa_Churaumi_Suizokukan.jpg", "CC BY 2.0", "Alex Ho", "https://commons.wikimedia.org/wiki/File:2014-11-02_Okinawa_Churaumi_Suizokukan.jpg"),
+        "omi-hachiman" to PhotoCredit("Ohmi_1103_Omi_Hachiman_20230203.jpg", "CC0", "Hahifuheho", "https://commons.wikimedia.org/wiki/File:Ohmi_1103_Omi_Hachiman_20230203.jpg"),
+        "onomichi" to PhotoCredit("Onomichi_Jodoji_05.JPG", "CC BY-SA 3.0", "by Reggaeman", "https://commons.wikimedia.org/wiki/File:Onomichi_Jodoji_05.JPG"),
+        "oshino-hakkai" to PhotoCredit("231028_Deguchi-ike_Oshino_Hakkai_springs_Oshino_Yamanashi_pref_Japan06s3.jpg", "CC BY-SA 4.0", "663highland", "https://commons.wikimedia.org/wiki/File:231028_Deguchi-ike_Oshino_Hakkai_springs_Oshino_Yamanashi_pref_Japan06s3.jpg"),
+    )
+    private val part1: Map<String, PhotoCredit> = mapOf(
+        "osorezan" to PhotoCredit("Osorezan_Aomori.JPG", "Public domain", "Itoshin87 at Japanese Wikipedia", "https://commons.wikimedia.org/wiki/File:Osorezan_Aomori.JPG"),
+        "otaru-canal" to PhotoCredit("Otaru_Canal_20140817.jpg", "CC BY-SA 4.0", "Suicasmo", "https://commons.wikimedia.org/wiki/File:Otaru_Canal_20140817.jpg"),
+        "sandankyo" to PhotoCredit("Ryumon_in_Sandankyo_1.jpg", "CC0", "かるちる", "https://commons.wikimedia.org/wiki/File:Ryumon_in_Sandankyo_1.jpg"),
+        "shinjuku-gyoen" to PhotoCredit("Shinjuku_Gyo-en_National_Garden_-_ShinjukuGyoen394.jpg", "CC0", "lumoplank", "https://commons.wikimedia.org/wiki/File:Shinjuku_Gyo-en_National_Garden_-_ShinjukuGyoen394.jpg"),
+        "shiraito-falls-fujinomiya" to PhotoCredit("Shiraito_Falls_(Shizuoka),_zenkei-2.jpg", "CC0", "Saigen Jiro", "https://commons.wikimedia.org/wiki/File:Shiraito_Falls_(Shizuoka),_zenkei-2.jpg"),
+        "shirakawago" to PhotoCredit("Shirakawa-go_(2017-07-22).jpg", "CC BY-SA 4.0", "Alpsdake", "https://commons.wikimedia.org/wiki/File:Shirakawa-go_(2017-07-22).jpg"),
+        "shosenkyo-gorge" to PhotoCredit("De_Kakuenbō_(rots)_in_de_Shōsenkyō_vallei_te_Kofu,_gezien_vanaf_de_prefecturale_weg_7,_-14_april_2019.jpg", "CC BY-SA 2.1 jp", "uruya", "https://commons.wikimedia.org/wiki/File:De_Kakuenb%C5%8D_(rots)_in_de_Sh%C5%8Dsenky%C5%8D_vallei_te_Kofu,_gezien_vanaf_de_prefecturale_weg_7,_-14_april_2019.jpg"),
+        "shuzenji-onsen" to PhotoCredit("181124_Shuzenji_Izu_Shizuoka_pref_Japan04s3.jpg", "CC BY-SA 4.0", "663highland", "https://commons.wikimedia.org/wiki/File:181124_Shuzenji_Izu_Shizuoka_pref_Japan04s3.jpg"),
+        "takachiho-gorge" to PhotoCredit("Takachiho-gorge.jpg", "CC BY 2.5", "Takasunrise0921", "https://commons.wikimedia.org/wiki/File:Takachiho-gorge.jpg"),
+        "togakushi" to PhotoCredit("Kagami_Pond_and_Mount_Togakushi_at_the_back,_Nagano_Prefecture;_September_2019.jpg", "CC BY-SA 2.0", "Big Ben in Japan", "https://commons.wikimedia.org/wiki/File:Kagami_Pond_and_Mount_Togakushi_at_the_back,_Nagano_Prefecture;_September_2019.jpg"),
+        "tsuruga-castle" to PhotoCredit("若松城（鶴ヶ城）20220917-P1003471.jpg", "CC BY 4.0", "くろふね", "https://commons.wikimedia.org/wiki/File:%E8%8B%A5%E6%9D%BE%E5%9F%8E%EF%BC%88%E9%B6%B4%E3%83%B6%E5%9F%8E%EF%BC%8920220917-P1003471.jpg"),
+        "uchiko" to PhotoCredit("Uchiko_Narrow_Street.JPG", "Public domain", "Tim Vickerman", "https://commons.wikimedia.org/wiki/File:Uchiko_Narrow_Street.JPG"),
+        "udo-jingu" to PhotoCredit("Sando_near_Tamabashi_Bridge_in_Udo_Shrine.jpg", "CC BY-SA 4.0", "そらみみ", "https://commons.wikimedia.org/wiki/File:Sando_near_Tamabashi_Bridge_in_Udo_Shrine.jpg"),
+        "usa-jingu" to PhotoCredit("Usa_Shrine_(Nanchūrōmon).jpg", "CC BY 2.0", "Dana + LeRoy Bunward", "https://commons.wikimedia.org/wiki/File:Usa_Shrine_(Nanch%C5%ABr%C5%8Dmon).jpg"),
+        "yamadera" to PhotoCredit("Risshaku-ji_Kaisan-do_201706b.jpg", "CC BY-SA 3.0", "Tak1701d", "https://commons.wikimedia.org/wiki/File:Risshaku-ji_Kaisan-do_201706b.jpg"),
+        "yufuin" to PhotoCredit("Yufuin_and_Mount_Yufu.jpg", "CC BY 2.0", "Tomo", "https://commons.wikimedia.org/wiki/File:Yufuin_and_Mount_Yufu.jpg"),
+    )
+    val credits: Map<String, PhotoCredit> = part0 + part1
+}
